@@ -294,6 +294,7 @@ tr.selrow td{background:var(--accent-soft)}
   </section>
 
   <section class="kpis" id="kpis" aria-label="Summary"></section>
+  <p class="small muted" id="liveNote" style="margin:-6px 2px 14px"></p>
 
   <section class="card mapcard">
     <div class="cardhead">
@@ -674,7 +675,7 @@ function normaliseTrial(t, fileVersion){
     speedMps:num(t.speedMps), cadenceSpm:num(t.cadenceSpm), stepLengthM:num(t.stepLengthM),
     stepTimesMs:Array.isArray(t.stepTimesMs)?t.stepTimesMs.map(Number).filter(isFinite):[],
     sex:t.sex||'', ageGroups:Array.isArray(t.ageGroups)?t.ageGroups:[], footwear:footwear||'', tags,
-    company:t.company||['solo','duo','group'].find(c=>tags.includes(c))||'', companySex:t.companySex||'',
+    company:t.company||['solo','duo','group'].find(c=>tags.includes(c))||'', companySex:t.companySex||'', withChildren:t.withChildren||'',
     error:!!t.error, errorReason:t.errorReason||'', toolVersion:t.appVersion || (fileVersion && !fileVersion.startsWith('0.') ? fileVersion : 'before 1.0.0') };
 }
 async function handleFiles(files){
@@ -790,6 +791,8 @@ function renderKpis(rows){
   const male=rows.filter(r=>r.sex==='male').length, female=rows.filter(r=>r.sex==='female').length, unk=rows.length-male-female;
   const speeds=rows.map(r=>r.speedMps).filter(isFinite);
   const tot=Math.max(1,rows.length);
+  { const ds=sessions.map(m=>String((m.site&&m.site.dateTime)||m.exportedAt||'').slice(0,10)).filter(Boolean).sort(); const last=ds[ds.length-1];
+    const ln=document.getElementById('liveNote'); if(ln) ln.textContent=`Live data, updated continuously${last?` · latest session ${new Date(last+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`:''}. Figures change as data are added; for published results, see the Global Gait articles and dataset releases.`; }
   $('#kpis').innerHTML=`
     <div class="kpi"><span class="label">Trials</span><span class="value">${rows.length}</span><span class="sub">${scopeText()?esc(scopeText()):'all countries and environments'}</span></div>
     <div class="kpi"><span class="label">Sites</span><span class="value">${sites.size}</span><span class="sub">${sessions.length} session${sessions.length===1?'':'s'}</span></div>
